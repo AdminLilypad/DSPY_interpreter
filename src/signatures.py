@@ -15,16 +15,157 @@ from enum import Enum
 # ============================================================================
 
 class EntityType(str, Enum):
-    """Types of entities detectable in images"""
+    """Types of entities detectable in images, categorized for granularity (approx. 100 types)."""
+
+    # ------------------------------------
+    # I. LIVING ORGANISMS (17)
+    # ------------------------------------
     PERSON = "Person"
-    ANIMAL = "Animal"
-    VEHICLE = "Vehicle"
-    BUILDING = "Building"
-    NATURE = "Nature"
-    OBJECT = "Object"
+    # Animals
+    MAMMAL = "Mammal"
+    BIRD = "Bird"
+    REPTILE = "Reptile"
+    AMPHIBIAN = "Amphibian"
+    FISH = "Fish"
+    INSECT = "Insect"
+    PET = "Pet"
+    # Plants
+    TREE = "Tree"
+    FLOWER = "Flower"
+    GRASS = "Grass"
+    CROPS = "Crops"
+    SHRUB = "Shrub"
+    FUNGUS = "Fungus"
+    MOSS = "Moss"
+    PLANT = "Plant" # Generic Flora
+
+    # ------------------------------------
+    # II. BUILT ENVIRONMENT & STRUCTURES (14)
+    # ------------------------------------
+    BUILDING = "Building"        # Generic structure
+    HOUSE = "House"
+    SKYSCRAPER = "Skyscraper"
+    CHURCH = "Church"
+    SCHOOL = "School"
+    STADIUM = "Stadium"
+    TOWER = "Tower"
+    BRIDGE = "Bridge"
+    ROAD = "Road"
+    SIDEWALK = "Sidewalk"
+    FENCE = "Fence"
+    WINDOW = "Window"
+    DOOR = "Door"
+    WALL = "Wall"
+
+    # ------------------------------------
+    # III. TRANSPORTATION (9)
+    # ------------------------------------
+    VEHICLE = "Vehicle"          # Generic vehicle
+    CAR = "Car"
+    TRUCK = "Truck"
+    BUS = "Bus"
+    TRAIN = "Train"
+    MOTORCYCLE = "Motorcycle"
+    BICYCLE = "Bicycle"
+    AIRCRAFT = "Aircraft"
+    BOAT = "Boat"
+
+    # ------------------------------------
+    # IV. FURNITURE & INDOOR OBJECTS (12)
+    # ------------------------------------
+    FURNITURE = "Furniture"      # Generic furniture
+    CHAIR = "Chair"
+    TABLE = "Table"
+    SOFA = "Sofa"
+    BED = "Bed"
+    SHELF = "Shelf"
+    CABINET = "Cabinet"
+    LAMP = "Lamp"
+    CURTAIN = "Curtain"
+    CARPET = "Carpet"
+    PICTURE_FRAME = "PictureFrame"
+    VASE = "Vase"
+
+    # ------------------------------------
+    # V. ELECTRONICS & APPLIANCES (8)
+    # ------------------------------------
+    APPLIANCE = "Appliance"      # Generic appliance
+    COMPUTER = "Computer"
+    TELEVISION = "Television"
+    PHONE = "Phone"
+    REFRIGERATOR = "Refrigerator"
+    OVEN = "Oven"
+    MICROWAVE = "Microwave"
+    WASHING_MACHINE = "WashingMachine"
+
+    # ------------------------------------
+    # VI. ATTIRE & ACCESSORIES (10)
+    # ------------------------------------
+    CLOTHING = "Clothing"        # Generic clothing item
+    SHIRT = "Shirt"
+    PANTS = "Pants"
+    DRESS = "Dress"
+    SHOES = "Shoes"
+    HAT = "Hat"
+    ACCESSORY = "Accessory"      # Generic accessory
+    JEWELRY = "Jewelry"
+    BACKPACK = "Backpack"
+    TIE = "Tie"
+
+    # ------------------------------------
+    # VII. CONSUMABLES & UTENSILS (10)
+    # ------------------------------------
+    FOOD = "Food"                # Generic food item
+    FRUIT = "Fruit"
+    VEGETABLE = "Vegetable"
+    BREAD = "Bread"
+    MEAT = "Meat"
+    DESSERT = "Dessert"
+    BEVERAGE = "Beverage"
+    CUP = "Cup"
+    PLATE = "Plate"
+    CUTLERY = "Cutlery"
+
+    # ------------------------------------
+    # VIII. TOOLS & EQUIPMENT (9)
+    # ------------------------------------
+    EQUIPMENT = "Equipment"      # Generic equipment
+    TOOL = "Tool"
+    SPORTING_GOOD = "SportingGood"
+    MUSICAL_INSTRUMENT = "MusicalInstrument"
+    CAMERA = "Camera"
+    WRITING_IMPLEMENT = "WritingImplement" # Pen, pencil, marker
+    CONTAINER = "Container"      # Box, bin, jar
+    BOOK = "Book"
+    TOY = "Toy"
+
+    # ------------------------------------
+    # IX. NATURAL ENVIRONMENT & PHENOMENA (15)
+    # ------------------------------------
+    NATURE = "Nature"            # Broad landscape
     SKY = "Sky"
-    WATER = "Water"
-    OTHER = "Other"
+    WATER = "Water"              # Broad water body
+    MOUNTAIN = "Mountain"
+    BEACH = "Beach"
+    FOREST = "Forest"
+    DESERT = "Desert"
+    RIVER = "River"
+    LAKE = "Lake"
+    CLOUD = "Cloud"
+    SNOW = "Snow"
+    ICE = "Ice"
+    SUN = "Sun"
+    MOON = "Moon"
+    FIRE = "Fire"
+
+    # ------------------------------------
+    # X. ABSTRACT/MISCELLANEOUS (4)
+    # ------------------------------------
+    OBJECT = "Object"            # Catch-all generic physical item
+    SIGN = "Sign"                # Textual signs/labels
+    DOCUMENT = "Document"        # Paper, report, printed text
+    OTHER = "Other"              # Fallback for unclassified entities
+
 
 
 class BoundingBox(BaseModel):

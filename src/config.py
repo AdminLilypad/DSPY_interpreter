@@ -13,9 +13,9 @@ class ModelConfig:
     """Configuration for DSPy models"""
     vision_model: str = "ollama/gemma3:4b"
     reasoning_model: str = "ollama/qwen3:8b"
-    temperature: float = 0.7
-    max_tokens: int = 500
-    num_retries: int = 3
+    temperature: float = 0.3
+    max_tokens: int = 5000
+    num_retries: int = 6
     cache: bool = True
     default_refinement_iterations: int = 3
 
