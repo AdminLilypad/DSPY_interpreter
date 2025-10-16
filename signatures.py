@@ -48,9 +48,9 @@ class Entity(BaseModel):
 class ImageDescription(BaseModel):
     """VLM analysis output structure"""
     entities: List[Entity] = Field(default_factory=list)
-    scene_description: str = Field(min_length=10, max_length=500)
-    overall_mood: str = Field(max_length=100)
-    lighting: str = Field(max_length=100)
+    scene_description: str = Field(min_length=10, max_length=1000)
+    overall_mood: str = Field(max_length=500)
+    lighting: str = Field(max_length=500)
     timestamp: datetime = Field(default_factory=datetime.now)
     
     @field_validator('entities')
@@ -66,10 +66,10 @@ class ImageDescription(BaseModel):
 class PromptPair(BaseModel):
     """Positive and negative prompts for image editing"""
     positive: str = Field(min_length=10, max_length=1000, description="What to generate")
-    negative: str = Field(min_length=5, max_length=500, description="What to avoid")
+    negative: str = Field(min_length=5, max_length=1000, description="What to avoid")
     iteration: int = Field(ge=0, description="Refinement iteration number")
     timestamp: datetime = Field(default_factory=datetime.now)
-    reasoning: Optional[str] = Field(None, max_length=500, description="Generation reasoning")
+    reasoning: Optional[str] = Field(None, max_length=1000, description="Generation reasoning")
     
     @field_validator('positive', 'negative')
     @classmethod

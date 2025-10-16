@@ -76,9 +76,9 @@ class ImagePromptProcessor(dspy.Module):
         
         return ImageDescription(
             entities=entities,
-            scene_description=result.scene_description,
-            overall_mood=result.overall_mood,
-            lighting=result.lighting
+            scene_description=str(result.scene_description),  # ✅ Explicit conversion
+            overall_mood=str(result.overall_mood),  # ✅ Explicit conversion
+            lighting=str(result.lighting)  # ✅ Explicit conversion
         )
     
     def generate_initial_prompts(
@@ -92,11 +92,12 @@ class ImagePromptProcessor(dspy.Module):
             image_description=image_desc.model_dump_json()
         )
         
+        # ✅ FIX: Explicitly convert DSPy outputs to strings
         return PromptPair(
-            positive=result.positive_prompt,
-            negative=result.negative_prompt,
+            positive=str(result.positive_prompt),
+            negative=str(result.negative_prompt),
             iteration=0,
-            reasoning=result.reasoning
+            reasoning=str(result.reasoning) if hasattr(result, 'reasoning') else None
         )
     
     def refine_prompts(
@@ -117,11 +118,12 @@ class ImagePromptProcessor(dspy.Module):
             feedback=feedback
         )
         
+        # ✅ FIX: Explicitly convert DSPy outputs to strings
         return PromptPair(
-            positive=result.refined_positive,
-            negative=result.refined_negative,
+            positive=str(result.refined_positive),
+            negative=str(result.refined_negative),
             iteration=iteration,
-            reasoning=result.improvement_notes
+            reasoning=str(result.improvement_notes) if hasattr(result, 'improvement_notes') else None
         )
     
     def forward(
@@ -180,17 +182,13 @@ class TerminalUI:
         self.console = Console()
     
     def display_banner(self):
-
         """Display welcome banner."""
-        
         banner = """
+        # 🎨 Image Editing Prompt Generator
 
-                # 🎨 Image Editing Prompt Generator
-
-                Transform casual prompts into professional image editing instructions
-                using DSPy-powered iterative refinement.
-
-                """
+        Transform casual prompts into professional image editing instructions
+        using DSPy-powered iterative refinement.
+        """
         
         self.console.print(Panel(Markdown(banner), border_style="blue"))
     
@@ -198,8 +196,7 @@ class TerminalUI:
         """Get image path, naive prompt, and refinement count from user."""
         self.console.print("\n[bold cyan]Step 1: Input Configuration[/bold cyan]")
         
-        # CHANGED: Ask for image path FIRST
-        
+        # Ask for image path FIRST
         image_path_raw = Prompt.ask(
             "[yellow]Enter image path[/yellow]",
             default="sample_image.jpg"
@@ -223,7 +220,7 @@ class TerminalUI:
         # Convert back to string for downstream processing
         image_path = str(image_path)
         
-        # CHANGED: Ask for editing instruction SECOND
+        # Ask for editing instruction SECOND
         naive_prompt = Prompt.ask(
             "[yellow]Enter your editing instruction[/yellow]",
             default="make the sky more dramatic"
@@ -235,16 +232,7 @@ class TerminalUI:
             choices=["1", "2", "3", "4", "5"]
         )
         
-        # CHANGED: Return in new order (image_path comes first)
         return image_path, naive_prompt, num_refinements
-
-
-# Also update the main() function call:
-# FIND THIS LINE:
-#     naive_prompt, image_path, num_refinements = ui.get_user_input()
-# 
-# REPLACE WITH:
-#     image_path, naive_prompt, num_refinements = ui.get_user_input()
     
     def display_image_analysis(self, image_desc: ImageDescription):
         """Display image analysis results."""
@@ -324,13 +312,8 @@ def main():
         ui.console.print(f"[bold red]✗ Error initializing models:[/bold red] {e}")
         return
     
-    # Get user input
+    # Get user input (FIXED ORDER)
     image_path, naive_prompt, num_refinements = ui.get_user_input()
-    
-    # # Validate image path
-    # if not Path(image_path).exists():
-    #     ui.console.print(f"[bold red]✗ Image not found:[/bold red] {image_path}")
-    #     ui.console.print("[yellow]Creating mock image description for demo...[/yellow]")
     
     # Initialize processor
     processor = ImagePromptProcessor(vision_lm, reasoning_lm)
@@ -353,6 +336,8 @@ def main():
         except Exception as e:
             progress.stop()
             ui.console.print(f"[bold red]✗ Processing error:[/bold red] {e}")
+            import traceback
+            ui.console.print(f"[dim]{traceback.format_exc()}[/dim]")
             return
     
     # Display results
