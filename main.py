@@ -15,7 +15,7 @@ from rich.prompt import Prompt, IntPrompt
 from rich.markdown import Markdown
 
 # Local imports
-from config import initialize_dspy, get_configurator, ModelConfig
+from config import initialize_dspy, get_configurator, ModelConfig #noqa
 from signatures import (
     AnalyzeImage, GenerateInitialPrompts, RefinePrompts,
     ImageDescription, PromptPair, ProcessingResult, Entity,
@@ -180,27 +180,53 @@ class TerminalUI:
         self.console = Console()
     
     def display_banner(self):
-        """Display welcome banner."""
-        banner = """
-# 🎨 Image Editing Prompt Generator
 
-Transform casual prompts into professional image editing instructions
-using DSPy-powered iterative refinement.
-        """
+        """Display welcome banner."""
+        
+        banner = """
+
+                # 🎨 Image Editing Prompt Generator
+
+                Transform casual prompts into professional image editing instructions
+                using DSPy-powered iterative refinement.
+
+                """
+        
         self.console.print(Panel(Markdown(banner), border_style="blue"))
     
     def get_user_input(self) -> tuple[str, str, int]:
-        """Get naive prompt, image path, and refinement count from user."""
+        """Get image path, naive prompt, and refinement count from user."""
         self.console.print("\n[bold cyan]Step 1: Input Configuration[/bold cyan]")
         
+        # CHANGED: Ask for image path FIRST
+        
+        image_path_raw = Prompt.ask(
+            "[yellow]Enter image path[/yellow]",
+            default="sample_image.jpg"
+        )
+        
+        # Strip quotes and normalize path
+        image_path = image_path_raw.strip().strip('"').strip("'")
+        image_path = Path(image_path).resolve()
+        
+        # Validate image exists before proceeding
+        if not image_path.exists():
+            self.console.print(f"[bold red]⚠ Warning:[/bold red] Image not found at {image_path}")
+            proceed = Prompt.ask(
+                "[yellow]Continue with mock analysis?[/yellow]",
+                choices=["y", "n"],
+                default="n"
+            )
+            if proceed == "n":
+                raise FileNotFoundError(f"Image not found: {image_path}")
+        
+        # Convert back to string for downstream processing
+        image_path = str(image_path)
+        
+        # CHANGED: Ask for editing instruction SECOND
         naive_prompt = Prompt.ask(
             "[yellow]Enter your editing instruction[/yellow]",
             default="make the sky more dramatic"
-        )
-        
-        image_path = Prompt.ask(
-            "[yellow]Enter image path[/yellow]",
-            default="sample_image.jpg"
         )
         
         num_refinements = IntPrompt.ask(
@@ -209,7 +235,16 @@ using DSPy-powered iterative refinement.
             choices=["1", "2", "3", "4", "5"]
         )
         
-        return naive_prompt, image_path, num_refinements
+        # CHANGED: Return in new order (image_path comes first)
+        return image_path, naive_prompt, num_refinements
+
+
+# Also update the main() function call:
+# FIND THIS LINE:
+#     naive_prompt, image_path, num_refinements = ui.get_user_input()
+# 
+# REPLACE WITH:
+#     image_path, naive_prompt, num_refinements = ui.get_user_input()
     
     def display_image_analysis(self, image_desc: ImageDescription):
         """Display image analysis results."""
@@ -290,12 +325,12 @@ def main():
         return
     
     # Get user input
-    naive_prompt, image_path, num_refinements = ui.get_user_input()
+    image_path, naive_prompt, num_refinements = ui.get_user_input()
     
-    # Validate image path
-    if not Path(image_path).exists():
-        ui.console.print(f"[bold red]✗ Image not found:[/bold red] {image_path}")
-        ui.console.print("[yellow]Creating mock image description for demo...[/yellow]")
+    # # Validate image path
+    # if not Path(image_path).exists():
+    #     ui.console.print(f"[bold red]✗ Image not found:[/bold red] {image_path}")
+    #     ui.console.print("[yellow]Creating mock image description for demo...[/yellow]")
     
     # Initialize processor
     processor = ImagePromptProcessor(vision_lm, reasoning_lm)
